@@ -8,7 +8,7 @@
     question: "Приглашаю вас на свидание.\nВы согласны?",
     yesText: "Я очень рад, что вы согласились",
     date: "",
-    timeMode: "fixed",           // fixed | her
+    timeMode: "fixed",           // fixed | her | later (the author writes the time himself)
     time: "19:00", timeFrom: "12:00", timeTo: "21:00",
     placeMode: "place",          // place | pickup | surprise | her
     placeOptions: "",            // her: suggestions, one per line
@@ -32,7 +32,7 @@
     question: "Приглашаю вас на свидание, покататься на лыжах.\nВы согласны?",
     yesText: "Я очень рад, что ты согласилась",
     date: "2027-01-08",
-    timeMode: "her", timeFrom: "08:00", timeTo: "21:00",
+    timeMode: "later",
     placeMode: "surprise",
     dress: "Теплая одежда",
   };
@@ -553,7 +553,7 @@
 
   /* ---------- invitation ---------- */
   const pad2 = n => String(n).padStart(2, "0");
-  let chosenTime = cfg.timeMode === "her" ? "" : cfg.time;
+  let chosenTime = cfg.timeMode === "fixed" ? cfg.time : "";
   const timeKey = "invite-time-" + (hashMatch ? hashMatch[1].slice(-24) : "demo");
   if (cfg.timeMode === "her") chosenTime = store.get(timeKey) || "";
   const placeKey = timeKey.replace("time", "place"), wishKey = timeKey.replace("time", "wish");
@@ -596,6 +596,8 @@
       const chips = timeSlots().map(t => `<button class="chip${t === chosenTime ? " active" : ""}" data-t="${t}">${t}</button>`).join("");
       rows.push([ICONS.time, "Время", `Выберите, во сколько вам удобно:<div class="chips" id="chips">${chips}</div>
         <label class="other">или своё время <input type="time" id="customTime" value="${esc(chosenTime)}"></label>`]);
+    } else if (cfg.timeMode === "later") {
+      rows.push([ICONS.time, "Время", "Напишу вам в личные сообщения"]);
     } else if (cfg.time) {
       rows.push([ICONS.time, "Время", esc(cfg.time)]);
     }
