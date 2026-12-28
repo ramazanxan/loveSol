@@ -26,7 +26,17 @@
     const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes));
   }
-  let cfg = { ...DEFAULTS };
+  // the plain address (no #i=... in it) shows this invitation; links from admin.html are not affected
+  const MAIN = {
+    intro: "Это для тебя жаным",
+    question: "Приглашаю вас на свидание, катание на лыжах\nВы согласны?",
+    yesText: "Я очень рад, что ты согласилась",
+    date: "2027-01-08",
+    timeMode: "her", timeFrom: "08:00", timeTo: "21:00",
+    placeMode: "surprise",
+    dress: "Теплая одежда",
+  };
+  let cfg = { ...DEFAULTS, ...MAIN };
   const hashMatch = location.hash.match(/[#&]i=([^&]+)/);
   try { if (hashMatch) cfg = { ...DEFAULTS, ...decode(hashMatch[1]) }; }
   catch (e) { console.warn("bad invite link", e); }
