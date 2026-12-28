@@ -8,7 +8,8 @@ export function createParticles(count) {
   const gal = new Float32Array(count*3), heart = new Float32Array(count*3), r4 = new Float32Array(count*4), col = new Float32Array(count*3), c = new THREE.Color();
   for (let i = 0; i < count; i++) {
     gal.set([(rnd()*2-1)*11, -13 + rnd()*13, (rnd()*2-1)*3], i*3);
-    c.set(rnd() < .7 ? '#fff0b0' : '#ffd0ea').multiplyScalar(rnd() < .05 ? 1 : 0); // пыльцы видно немного, остальные ждут своего часа col.set([c.r, c.g, c.b], i*3);
+    c.set(rnd() < .7 ? '#fff0b0' : '#ffd0ea').multiplyScalar(rnd() < .05 ? 1 : 0); // пыльцы видно немного, остальные ждут своего часа
+    col.set([c.r, c.g, c.b], i*3);
     const u = rnd()*2-1, ph = rnd()*6.283, s = Math.sqrt(1-u*u), dx = s*Math.cos(ph), dy = u, dz = s*Math.sin(ph);
     let lo = 0, hi = 1.6; for (let b = 0; b < 16; b++) { const m = (lo+hi)/2; heartF(dx*m, dy*m, dz*m) < 0 ? lo = m : hi = m; }
     const k = lo*3.3*(rnd() < .06 ? 1.05 + rnd()*.35 : .97 + rnd()*.05);

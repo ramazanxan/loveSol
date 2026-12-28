@@ -58,6 +58,14 @@
   } catch {}
 
   $("introText").textContent = cfg.intro;
+  // a longer line gets a smaller size, so the wax seal never covers it
+  function fitIntro() {
+    const el = $("introText"); if (!el) return;
+    el.style.fontSize = "";
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    while (px > 17 && el.offsetHeight > px * 1.5) el.style.fontSize = --px + "px";
+  }
+  fitIntro(); document.fonts?.ready.then(fitIntro); addEventListener("resize", fitIntro);
   $("hello").textContent = cfg.to ? `Привет, ${cfg.to}!` : "Привет!";
   $("question").textContent = cfg.question;
   $("yaySub").textContent = cfg.yesText;
@@ -298,7 +306,7 @@
   const show3d = name => { sceneState = name; scene?.setState(name); };
   (() => {
     const s = document.createElement("script");
-    s.src = "scene.js?v=1";
+    s.src = "scene.js?v=2";
     s.onload = () => {
       try {
         scene = createInviteScene($("gl"), { heart: heartRect }, calm);
