@@ -23,7 +23,7 @@ button, input, textarea { font: inherit; }
 /* пока 3D-сад грузится (или если его нет), виден рисованный фон */
 #gl { opacity: 0; transition: opacity 1.2s; } .gl-on #gl { opacity: 1; }
 body { background: linear-gradient(#3aa5ff, #ff9ed6 38%, #ffcdb8 45%, #ff4f97 46%, #2fa84a 75%); }
-body.yes { background: linear-gradient(#12072f, #8c1f6e 60%, #3a0c3a); }
+body.yes { background: linear-gradient(#7a45d6, #ff6f9c 30%, #ffbd6b 42%, #ff4f97 46%, #2fa84a 75%); }
 
 /* ---------- стена роз и конверт ---------- */
 #roses { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; outline: none; }
@@ -82,12 +82,9 @@ body.yes { background: linear-gradient(#12072f, #8c1f6e 60%, #3a0c3a); }
 
 /* ---------- приглашение ---------- */
 #invite { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px max(36px, env(safe-area-inset-bottom)); }
-.reveal { height: 58vh; height: 58svh; min-height: 330px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding-bottom: 20px; text-shadow: 0 1px 14px var(--night), 0 0 5px var(--night); }
-.reveal > * { position: relative; }
-.reveal { position: relative; }
-.reveal::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -40px; width: min(640px, 100% + 32px); height: 230px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(24, 3, 38, .82), rgba(24, 3, 38, .55) 55%, transparent); }
-.yay { font: 400 clamp(46px, 13vw, 68px)/1.05 var(--script); color: var(--gold); margin: 0; }
-.yay-sub { margin: 4px 0 0; text-wrap: balance; }
+.reveal { height: 27vh; height: 27svh; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding-bottom: 18px; color: #fff; text-shadow: 0 2px 3px rgba(94, 12, 84, .75), 0 0 18px rgba(94, 12, 84, .8); }
+.yay { font: 400 clamp(46px, 13vw, 68px)/1.05 var(--script); margin: 0; }
+.yay-sub { margin: 4px 0 0; font-size: 20px; font-weight: 700; text-wrap: balance; }
 .ticket { position: relative; max-width: 450px; margin: 0 auto; padding: 30px 24px 26px; background: var(--paper); color: var(--ink); border-radius: 22px; opacity: 0; transform: translateY(70px); transition: opacity .9s ease, transform 1.2s var(--out);
   -webkit-mask: radial-gradient(circle 12px at 0 104px, transparent 11.5px, #000 12px) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 104px, transparent 11.5px, #000 12px) right/51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 104px, transparent 11.5px, #000 12px) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 104px, transparent 11.5px, #000 12px) right/51% 100% no-repeat; }

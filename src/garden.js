@@ -40,12 +40,12 @@ function atlas() {
 const COMMON = `uniform float uScroll, uTime, uN;
 float hill(float x, float wz, float d) { return .32*sin(x*.3+wz*.21)+.22*sin(wz*.37-x*.17) + smoothstep(9., 80., d)*(6.2+2.1*sin(x*.085+wz*.03)+1.2*sin(x*.19-1.)) + x*x*.0022; }
 float band(float x, float wz) { return wz*.17 + sin(x*.2+wz*.06)*1.25 + sin(x*.07)*1.6; }
-vec3 haze() { return mix(vec3(1.,.80,.72), vec3(.62,.16,.46), uN); }`;
+vec3 haze() { return mix(vec3(1.,.80,.72), vec3(1.,.74,.52), uN); }`;
 
 export function createGarden(low, portrait) {
   const scene = new THREE.Scene(), u = { uScroll:{value:0}, uTime:{value:0}, uN:{value:0}, uBow:{value:new THREE.Vector2(portrait ? .185 : .4, 0)}, uTex:{value:atlas()}, uCol:{value:FIELD.map(h => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n>>16)/255, (n>>8&255)/255, (n&255)/255); })} };
 
-  // небо: облака, солнце и радуга, после «Да» закат со звёздами
+  // небо: облака, солнце и радуга, после «Да» тёплый светлый закат
   const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 24, 16), new THREE.ShaderMaterial({ uniforms:u, side:THREE.BackSide, depthWrite:false, depthTest:false,
     vertexShader:'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
     fragmentShader:`varying vec3 vD; uniform vec2 uBow; ${COMMON}
@@ -54,13 +54,12 @@ export function createGarden(low, portrait) {
     float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a*ns(p); p = p*2.03+7.; a *= .5; } return s; }
     void main() { vec3 d = normalize(vD); float y = max(d.y, 0.);
       vec3 day = mix(vec3(1.,.80,.72), vec3(1.,.62,.84), smoothstep(.02, .13, y)); day = mix(day, vec3(.42,.80,1.), smoothstep(.09, .22, y)); day = mix(day, vec3(.10,.52,1.), smoothstep(.18, .5, y));
-      vec3 eve = mix(vec3(1.,.36,.45), vec3(.62,.12,.50), smoothstep(.0, .13, y)); eve = mix(eve, vec3(.20,.05,.36), smoothstep(.10, .30, y)); eve = mix(eve, vec3(.07,.03,.20), smoothstep(.28, .6, y));
+      vec3 eve = mix(vec3(1.,.74,.42), vec3(1.,.42,.60), smoothstep(.03, .13, y)); eve = mix(eve, vec3(.72,.28,.80), smoothstep(.10, .22, y)); eve = mix(eve, vec3(.40,.22,.82), smoothstep(.19, .45, y));
       vec3 c = mix(day, eve, uN);
       float sun = max(0., dot(d, normalize(vec3(-.17, .2, -1.)))); c = mix(c, vec3(1.,.86,.62), (1.-uN)*pow(sun, 60.)*.55); c = mix(c, vec3(1.,.97,.80), (1.-uN)*smoothstep(.9984, .9990, sun));
       float r = length(vec2(d.x*.95-uBow.x*.15, d.y+.02)/-min(d.z, -.1)); float k = (r-uBow.x)/(uBow.x*.19); // радуга
       if (k > 0. && k < 1.) { vec3 rb = clamp(abs(mod((1.-k)*4.6+vec3(0.,4.,2.), 6.)-3.)-1., 0., 1.); c = mix(c, rb, .42*(1.-uN)*smoothstep(0., .2, k)*smoothstep(1., .8, k)); }
-      vec2 q = d.xz/(y+.16)*1.1+vec2(uTime*.012, 0.); float cl = smoothstep(.5, .78, fbm(q)); c = mix(c, mix(vec3(1.,.96,.98), vec3(.85,.25,.50), uN), cl*smoothstep(.02, .12, y)*mix(.9, .35, uN));
-      vec2 sp = d.xy/-min(d.z, -.1)*70.; float st = h2(floor(sp)); if (st > .985) c += uN*smoothstep(.12, .3, y)*smoothstep(.35, 0., length(fract(sp)-.5))*(.5+.5*sin(uTime*2.+st*900.));
+      vec2 q = d.xz/(y+.16)*1.1+vec2(uTime*.012, 0.); float cl = smoothstep(.5, .78, fbm(q)); c = mix(c, mix(vec3(1.,.96,.98), vec3(1.,.66,.70), uN), cl*smoothstep(.02, .12, y)*mix(.9, .5, uN));
       gl_FragColor = vec4(c, 1.); }` })); sky.frustumCulled = false; sky.renderOrder = -2; scene.add(sky);
 
   // земля, окрашенная в цвет полей
@@ -70,7 +69,7 @@ export function createGarden(low, portrait) {
     fragmentShader:`${COMMON} uniform vec3 uCol[8]; varying vec3 vP; void main() { float b = band(vP.x, vP.y); int k = int(mod(floor(b), 8.)); vec3 col = uCol[0];
       for (int i = 1; i < 8; i++) if (i == k) col = uCol[i];
       vec3 grass = mix(vec3(.05,.30,.13), vec3(.16,.55,.20), .5+.5*sin(vP.x*3.+vP.y*2.)*sin(vP.y*4.)); vec3 c = mix(grass, col*.86, smoothstep(8., 34., vP.z)*.72);
-      c *= mix(vec3(1.), vec3(.50,.30,.62), uN); gl_FragColor = vec4(mix(c, haze(), smoothstep(30., 95., vP.z)*.55), 1.); }` })); ground.frustumCulled = false; ground.renderOrder = -1; scene.add(ground);
+      c *= mix(vec3(1.), vec3(1.,.90,.88), uN); gl_FragColor = vec4(mix(c, haze(), smoothstep(30., 95., vP.z)*.55), 1.); }` })); ground.frustumCulled = false; ground.renderOrder = -1; scene.add(ground);
 
   // цветы: ближний слой густой, дальний крупнее и реже
   const layer = (n, half, near, len, size) => {
@@ -87,7 +86,7 @@ export function createGarden(low, portrait) {
         vU = vec2((mod(k, 4.)+.5+c.x*m*.98)/4., 1.-(floor(k/4.)+1.-uv.y)/2.); vH = c.y; vD = d; vR = aS.w; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.); }`,
       fragmentShader:`${COMMON} uniform sampler2D uTex; varying vec2 vU; varying float vH, vD, vR;
       void main() { vec4 t = texture2D(uTex, vU); if (t.a < .3) discard; vec3 c = t.rgb*(.5+.5*smoothstep(0., .8, vH))*(.86+.16*vR);
-        c *= mix(vec3(1.), vec3(.50,.27,.66)+vec3(.55,.28,.34)*step(.8, vR)*(.5+.5*sin(uTime*1.3+vR*90.)), uN);
+        c *= mix(vec3(1.), vec3(1.06,.95,.93), uN);
         gl_FragColor = vec4(mix(c, haze(), smoothstep(30., 95., vD)*.5), smoothstep(.3, .6, t.a)); }` })); m.frustumCulled = false; scene.add(m);
   };
   layer(low ? 1500 : 3000, portrait ? 6 : 13, 1.5, 15, 1.25);

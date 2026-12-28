@@ -76,7 +76,7 @@
     while (px > 17 && el.offsetHeight > px * 1.5) el.style.fontSize = --px + "px";
   }
   fitIntro(); document.fonts?.ready.then(fitIntro); addEventListener("resize", fitIntro);
-  $("hello").textContent = cfg.to ? `Привет, ${cfg.to}!` : "Привет!";
+  $("hello").textContent = cfg.to ? `Моя любимая ${cfg.to}` : "Моя любимая";
   $("question").textContent = cfg.question;
   $("yaySub").textContent = cfg.yesText;
   $("sign").textContent = cfg.from ? `До встречи, ${cfg.from}` : "До встречи";
@@ -252,8 +252,13 @@
       back.appendChild(el); list.push(b);
     }
     function cardRect(W) {
-      const r = $("card").getBoundingClientRect(), px = Math.min(70, (W - r.width) / 2 - 8), py = small ? 44 : 70;
+      const r = $("card").getBoundingClientRect(), px = Math.min(70, (W - r.width) / 2 + 2), py = small ? 44 : 70;
       return { x: r.left - px, y: r.top - py, w: r.width + px * 2, h: r.height + py * 2 };
+    }
+    // around the ticket, peeking out from behind its edges
+    function ticketRect(W, H) {
+      const w = Math.min($("ticket").offsetWidth + (small ? 16 : 130), W - 20);
+      return { x: (W - w) / 2, y: H * .05, w, h: H * .9 };
     }
     // where a butterfly wants to be right now
     function target(b, W, H) {
@@ -263,11 +268,11 @@
         return { x: r.left + r.width * b.rest.x, y: r.top + r.height * b.rest.y, k: .85, sit: true, turn: b.rest.turn };
       }
       if (mode === "wall") return { x: W * (.5 + .42 * Math.sin(t * 1.1 + b.i)), y: H * (.5 + .4 * Math.cos(t * .8 + b.i * 2)) + n * 18, k: 1 };
-      // an ellipse around the whole question or around the heart; the near side is bigger
-      const r = mode === "ask" ? cardRect(W) : heartRect();
-      const wob = .95 + .05 * m, rx = r.w * (mode === "ask" ? .5 : .47), ry = r.h * .5;
+      // an ellipse around the whole question or the ticket; the near side is bigger
+      const r = mode === "ask" ? cardRect(W) : ticketRect(W, H);
+      const wob = .95 + .05 * m, rx = r.w * .5, ry = r.h * .5;
       // squarer than an ellipse: they follow the edge of the card and do not cover the words
-      const sq = v => mode === "ask" ? Math.sign(v) * Math.sqrt(Math.abs(v)) : v;
+      const sq = v => Math.sign(v) * Math.sqrt(Math.abs(v));
       return { x: r.x + r.w / 2 + sq(Math.cos(t)) * rx * wob, y: r.y + r.h / 2 + sq(Math.sin(t)) * ry * wob + n * 14, k: 1 + .16 * Math.sin(t) };
     }
     function frame(now) {
@@ -301,25 +306,21 @@
           const a = i / count * 6.283; b.vx = Math.cos(a) * 420; b.vy = Math.sin(a) * 420 - 120;
         });
       },
-      heart() { mode = "heart"; since = 0; release(); document.body.classList.add("yes"); list.forEach(b => { b.vx = rnd(-500, 500); b.vy = rnd(-500, 100); }); },
+      yes() { mode = "yes"; since = 0; release(); document.body.classList.add("yes"); list.forEach(b => { b.vx = rnd(-500, 500); b.vy = rnd(-500, 100); }); },
       gather(el) { sit(list[0], el, .06, .06, -.6); sit(list[1], el, .95, .1, .55); },
-      ticket(el) { sit(list[0], el, .92, .055, .5); },
+      ticket(el) { sit(list[0], el, .985, .02, .5); },
     };
   })();
 
   /* ---------- 3D scene: loaded separately, the page works without it ---------- */
-  function heartRect() {
-    const W = innerWidth, H = innerHeight, w = Math.min(W * .92, 620);
-    return { x: (W - w) / 2, y: H * .03, w, h: H * .42 };
-  }
   let scene = null, sceneState = "idle";
   const show3d = name => { sceneState = name; scene?.setState(name); };
   (() => {
     const s = document.createElement("script");
-    s.src = "scene.js?v=2";
+    s.src = "scene.js?v=3";
     s.onload = () => {
       try {
-        scene = createInviteScene($("gl"), { heart: heartRect }, calm);
+        scene = createInviteScene($("gl"), calm);
         scene.setState(sceneState);
         document.body.classList.add("gl-on");
       } catch (e) { console.warn("no WebGL", e); document.body.classList.add("no-gl"); }
@@ -453,14 +454,14 @@
     noBtn.style.left = pos.x + "px"; noBtn.style.top = pos.y + "px";
   });
 
-  /* ---------- "Yes": the bouquet turns into a beating heart, fireworks, invitation ---------- */
+  /* ---------- "Yes": sunset over the garden, fireworks, invitation ---------- */
   yesBtn.addEventListener("click", () => {
     if (said) return;
     said = true;
     noBtn.remove(); spacer?.remove();
     $("ask").classList.remove("show");
-    show3d("heart");
-    flies.heart();
+    show3d("yes");
+    flies.yes();
     fireworks();
     const small = innerWidth < 700;
     rain(small ? 26 : 50);
@@ -485,7 +486,7 @@
   function launch() {
     rockets.push({
       x: rnd(0.1, 0.9) * innerWidth, y: innerHeight + 10,
-      vx: rnd(-1.2, 1.2), vy: -rnd(9, 13) * Math.min(1, innerHeight / 800 + 0.25),
+      vx: rnd(-1.2, 1.2), vy: -Math.sqrt(0.32 * innerHeight * rnd(0.74, 0.96)),   // bursts up in the sky, not over the flowers
       c: pick(FW_COLORS), heart: Math.random() < 0.25
     });
   }
@@ -502,14 +503,14 @@
         const a = (i / n) * Math.PI * 2 + rnd(-0.05, 0.05), sp = power * rnd(0.4, 1);
         vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
       }
-      sparks.push({ x: r.x, y: r.y, vx, vy, life: 1, decay: rnd(0.009, 0.018), c: Math.random() < 0.15 ? "#fff" : r.c, s: rnd(1.4, 2.6) });
+      sparks.push({ x: r.x, y: r.y, vx, vy, life: 1, decay: rnd(0.009, 0.018), c: Math.random() < 0.15 ? "#fff" : r.c, s: rnd(1.8, 3.2) });
     }
   }
   function frame(t) {
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = "rgba(0,0,0,.2)";
     ctx.fillRect(0, 0, innerWidth, innerHeight);
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = "source-over";
     if (t < fwUntil && t > nextLaunch) {
       launch(); if (Math.random() < 0.4) launch();
       nextLaunch = t + (t < fwStart + 5000 ? rnd(220, 420) : rnd(1200, 2200));
