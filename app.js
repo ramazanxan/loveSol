@@ -29,7 +29,7 @@
   // the plain address (no #i=... in it) shows this invitation; links from admin.html are not affected
   const MAIN = {
     intro: "Это для тебя жаным",
-    question: "Приглашаю вас на свидание, катание на лыжах\nВы согласны?",
+    question: "Приглашаю вас на свидание, покататься на лыжах.\nВы согласны?",
     yesText: "Я очень рад, что ты согласилась",
     date: "2027-01-08",
     timeMode: "her", timeFrom: "08:00", timeTo: "21:00",
